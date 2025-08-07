@@ -442,17 +442,29 @@ return "No problem. Your return is all set and you'll get those labels via email
 }
 }
 
-// Step 4: Final order processing
+// Step 4: Handle questions about alternative shoes
 if (window.conversationState.alternativeOffered && !window.conversationState.finalizing) {
+// Handle requests for shoe details
+if (message.includes('detail') || message.includes('what') || message.includes('tell me more') || message.includes('describe') || message.includes('which') || message.includes('what kind') || message.includes('type') || message.includes('style') || message.includes('model')) {
+return "They are our newest model made with organic materials and match all your requested characteristics. Do you want me to order these for you?";
+}
+
+// Handle return policy questions for new shoes
+if (message.includes('return') && (message.includes('can i') || message.includes('able to') || message.includes('them') || message.includes('new') || message.includes('these'))) {
+return "You can return the new shoes within 30 days of delivery. We'll include prepaid return labels with your shipment at no extra cost. Do you want me to place the order?";
+}
+
+// Final order processing
+if (isAgreement || message.includes('place') || message.includes('order')) {
 window.conversationState.finalizing = true;
-if (isAgreement) {
 return {
 type: 'proactive',
 initial: "I'll place that order for you now.",
 searching: "AI Assistant processing new shoe order...",
 followUp: "Order complete. Your new shoes will arrive in 3-5 business days, and I'll send you email confirmation with tracking info. Is there anything else I can help you with?"
 };
-} else {
+} else if (isDisagreement || message.includes('not sure') || message.includes('think about')) {
+window.conversationState.finalizing = true;
 return "That's fine. Your return is already processed and you'll get the labels via email. Is there anything else I can help you with?";
 }
 }
