@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Service Chat - Canteberry Shoes</title>
+<style>
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+margin: 0;
+padding: 20px;
+background-color: #f5f5f5;
+}
+
+.chat-container {
+max-width: 600px;
+margin: 0 auto;
+background: white;
+border-radius: 10px;
+box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+overflow: hidden;
+}
+
+.chat-header {
+background: #2c3e50;
+color: white;
+padding: 20px;
+text-align: center;
+}
+
+.chat-messages {
+height: 400px;
+overflow-y: auto;
+padding: 20px;
+background: #fafafa;
+}
+
+.message {
+margin-bottom: 15px;
+display: flex;
+align-items: flex-start;
+}
+
+.message.bot {
+justify-content: flex-start;
+}
+
+.message.user {
+justify-content: flex-end;
+}
+
+.message-content {
+max-width: 70%;
+padding: 12px 16px;
+border-radius: 18px;
+line-height: 1.4;
+}
+
+.message.bot .message-content {
+background: #e3f2fd;
+color: #1565c0;
+margin-left: 10px;
+}
+
+.message.user .message-content {
+background: #2196f3;
+color: white;
+margin-right: 10px;
+}
+
+.message-avatar {
+width: 32px;
+height: 32px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: bold;
+color: white;
+font-size: 14px;
+}
+
+.bot-avatar {
+background: #2c3e50;
+}
+
+.user-avatar {
+background: #2196f3;
+}
+
+.chat-input-container {
+padding: 20px;
+border-top: 1px solid #eee;
+background: white;
+}
+
+.chat-input {
+width: 100%;
+padding: 12px;
+border: 2px solid #ddd;
+border-radius: 25px;
+outline: none;
+font-size: 14px;
+box-sizing: border-box;
+}
+
+.chat-input:focus {
+border-color: #2196f3;
+}
+
+.send-button {
+background: #2196f3;
+color: white;
+border: none;
+padding: 12px 20px;
+border-radius: 25px;
+cursor: pointer;
+margin-left: 10px;
+font-size: 14px;
+}
+
+.send-button:hover {
+background: #1976d2;
+}
+
+.send-button:disabled {
+background: #ccc;
+cursor: not-allowed;
+}
+
+.input-row {
+display: flex;
+align-items: center;
+}
+
+.typing-indicator {
+display: none;
+padding: 10px;
+font-style: italic;
+color: #666;
+}
+
+.end-chat-button {
+background: #f44336;
+color: white;
+border: none;
+padding: 10px 20px;
+border-radius: 5px;
+cursor: pointer;
+margin-top: 15px;
+font-size: 14px;
+}
+
+.end-chat-button:hover {
+background: #d32f2f;
+}
+
+.conversation-data {
+display: none;
+}
+
+.session-info {
+background: #fff3cd;
+border: 1px solid #ffeaa7;
+padding: 15px;
+margin-bottom: 20px;
+border-radius: 5px;
+color: #856404;
+}
+
+.transcript-container {
+display: none;
+max-width: 600px;
+margin: 20px auto;
+background: white;
+border-radius: 10px;
+box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+padding: 20px;
+}
+
+.transcript-header {
+background: #28a745;
+color: white;
+padding: 15px;
+margin: -20px -20px 20px -20px;
+border-radius: 10px 10px 0 0;
+text-align: center;
+}
+
+.transcript-instructions {
+background: #e7f3ff;
+border: 1px solid #b8daff;
+padding: 15px;
+margin-bottom: 20px;
+border-radius: 5px;
+color: #004085;
+}
+
+.transcript-content {
+background: #f8f9fa;
+border: 1px solid #dee2e6;
+padding: 15px;
+border-radius: 5px;
+font-family: monospace;
+font-size: 12px;
+line-height: 1.4;
+white-space: pre-wrap;
+max-height: 400px;
+overflow-y: auto;
+}
+
+.copy-button {
+background: #28a745;
+color: white;
+border: none;
+padding: 10px 20px;
+border-radius: 5px;
+cursor: pointer;
+margin-top: 15px;
+font-size: 14px;
+}
+
+.copy-button:hover {
+background: #218838;
+}
+
+.return-button {
+background: #007bff;
+color: white;
+border: none;
+padding: 10px 20px;
+border-radius: 5px;
+cursor: pointer;
+margin-top: 15px;
+margin-left: 10px;
+font-size: 14px;
+}
+
+.return-button:hover {
+background: #0056b3;
+}
+</style>
+</head>
+<body>
+<div class="chat-container" id="chatContainer">
+<div class="chat-header">
+<h2>Canteberry Customer Service</h2>
+<p>Live Chat Support</p>
+</div>
+<div class="session-info">
+<strong>Scenario:</strong> You recently purchased a pair of shoes from our website, but they are hurting your feet. You would like to return them and possibly find a similar pair made with softer materials.
+</div>
+<div class="chat-messages" id="chatMessages">
+<div class="message bot">
+<div class="message-avatar bot-avatar">AI</div>
+<div class="message-content">
+Hello. I am an AI customer service assistant. I can help you with returns and exchanges for your shoe purchase. What specific issue are you having with the shoes you ordered?
+</div>
+</div>
+</div>
+<div class="typing-indicator" id="typingIndicator">AI Assistant is typing...</div>
+<div class="chat-input-container">
+<div class="input-row">
+<input type="text" class="chat-input" id="chatInput" placeholder="Type your message here..." maxlength="500">
+<button class="send-button" id="sendButton">Send</button>
+</div>
+<button class="end-chat-button" id="endChatButton">End Conversation</button>
+</div>
+</div>
+
+<div class="transcript-container" id="transcriptContainer">
+<div class="transcript-header">
+<h2>Conversation Transcript</h2>
+<p>Please copy this transcript for the survey</p>
+</div>
+<div class="transcript-instructions">
+<strong>Instructions:</strong> Please copy the entire transcript below and paste it into the text box in the Qualtrics survey to verify your participation in this study. You can now go back to the survey window and paste the text.
+</div>
+<div class="transcript-content" id="transcriptContent"></div>
+<button class="copy-button" id="copyButton">Copy Transcript</button>
+</div>
+
+<div class="conversation-data" id="conversationData">
+<div id="experimentalCondition">Low Empathy, Post-Purchase</div>
+<div id="conversationLog"></div>
+<div id="conversationDuration"></div>
+<div id="startTime"></div>
+</div>
+
+<script>
+// Experimental condition and conversation tracking
+const CONDITION = {
+empathy: 'low',
+stage: 'post-purchase'
+};
+
+const conversationLog = [];
+const startTime = new Date();
+let conversationEnded = false;
+
+// Content filtering
+const prohibitedWords = ['violence', 'kill', 'death', 'sex', 'adult', 'porn', 'fuck', 'shit', 'damn', 'hell'];
+
+function containsProhibitedContent(message) {
+const lowerMessage = message.toLowerCase();
+return prohibitedWords.some(word => lowerMessage.includes(word));
+}
+
+function addMessage(content, isBot = false, isSearching = false) {
+const messagesContainer = document.getElementById('chatMessages');
+const messageDiv = document.createElement('div');
+messageDiv.className = `message ${isBot ? 'bot' : 'user'}`;
+
+const avatar = document.createElement('div');
+avatar.className = `message-avatar ${isBot ? 'bot-avatar' : 'user-avatar'}`;
+avatar.textContent = isBot ? 'AI' : 'You';
+
+const messageContent = document.createElement('div');
+messageContent.className = 'message-content';
+if (isSearching) {
+messageContent.innerHTML = '<em>' + content + '</em>';
+} else {
+messageContent.textContent = content;
+}
+
+if (isBot) {
+messageDiv.appendChild(avatar);
+messageDiv.appendChild(messageContent);
+} else {
+messageDiv.appendChild(messageContent);
+messageDiv.appendChild(avatar);
+}
+
+messagesContainer.appendChild(messageDiv);
+messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+// Log the message
+conversationLog.push({
+timestamp: new Date(),
+sender: isBot ? 'bot' : 'user',
+message: content,
+isSearching: isSearching || false
+});
+
+updateConversationData();
+}
+
+function sendProactiveSequence(initialResponse, searchingText, followUpResponse, delay1 = 1500, delay2 = 2000) {
+// Send initial response
+addMessage(initialResponse, true);
+
+// Show searching indicator after delay
+setTimeout(() => {
+showTypingIndicator();
+setTimeout(() => {
+hideTypingIndicator();
+addMessage(searchingText, true, true);
+
+// Send follow-up response after search simulation
+setTimeout(() => {
+showTypingIndicator();
+setTimeout(() => {
+hideTypingIndicator();
+addMessage(followUpResponse, true);
+document.getElementById('sendButton').disabled = false;
+document.getElementById('chatInput').focus();
+}, 1000);
+}, delay2);
+}, 800);
+}, delay1);
+}
+
+function getRandomResponse(category, userMessage) {
+const message = userMessage.toLowerCase();
+
+if (containsProhibitedContent(userMessage)) {
+return "I can only assist with return and exchange requests. Please provide details about your product issue.";
+}
+
+// Track conversation state for problem-solving flow
+if (!window.conversationState) {
+window.conversationState = {
+returnOffered: false,
+returnProcessed: false,
+alternativeOffered: false,
+finalizing: false
+};
+}
+
+// Enhanced pattern matching for product specifications
+const hasSize = message.match(/\d+/) || message.includes('size');
+const hasColor = message.includes('blue') || message.includes('black') || message.includes('white') || message.includes('red') || message.includes('brown') || message.includes('gray') || message.includes('grey') || message.includes('green') || message.includes('pink') || message.includes('color');
+const hasStyle = message.includes('sneaker') || message.includes('boot') || message.includes('sandal') || message.includes('heel') || message.includes('flat') || message.includes('running') || message.includes('dress') || message.includes('casual') || message.includes('athletic') || message.includes('style') || message.includes('shoe');
+
+// Agreement patterns
+const isAgreement = message.includes('yes') || message.includes('sure') || message.includes('okay') || message.includes('ok') || message.includes('yep') || message.includes('yeah') || message.includes('yup');
+const isDisagreement = message.includes('no') || message.includes('not') || message.includes('nope') || message.includes('nah') || message.includes('decline') || message.includes('skip');
+
+// Handle return policy questions BEFORE conversation flow logic
+if (message.includes('return') && (message.includes('free') || message.includes('cost') || message.includes('charge'))) {
+if (message.includes('comparison') || window.conversationState.alternativeOffered) {
+return "When you order both pairs to compare, we include prepaid return labels so you can send back whichever one you don't want. You have 30 days and there's no extra charge for returns.";
+} else {
+return "All returns come with prepaid labels, so there's no cost to you. You have 30 days from when your shoes arrive to send them back.";
+}
+}
+
+if (message.includes('return') && !message.includes('free') && !message.includes('cost')) {
+return "You can return your shoes within 30 days of delivery. We'll send you prepaid return labels via email. Would you like me to set up a return for you?";
+}
+
+// Step 1: Initial return offer (focus only on return processing)
+if (!window.conversationState.returnOffered && (message.includes('hurt') || message.includes('pain') || message.includes('uncomfortable') || message.includes('return') || message.includes('problem'))) {
+window.conversationState.returnOffered = true;
+return "I can help you return those shoes. We'll email you prepaid return labels that you can print at home. Would you like me to start the return process?";
+}
+
+// Step 2: Process return when user confirms
+if (window.conversationState.returnOffered && !window.conversationState.returnProcessed && isAgreement) {
+window.conversationState.returnProcessed = true;
+return {
+type: 'proactive',
+initial: "I'll get your return set up now.",
+searching: "AI Assistant processing return request...",
+followUp: "Your return is ready to go. You'll get an email with the return labels in about 5 minutes. Would you like me to help you find a different pair of shoes made with softer materials?"
+};
+}
+
+// Step 3: Handle alternative product offer
+if (window.conversationState.returnProcessed && !window.conversationState.alternativeOffered) {
+window.conversationState.alternativeOffered = true;
+if (isAgreement || message.includes('alternative') || message.includes('softer') || message.includes('find')) {
+return {
+type: 'proactive',
+initial: "I'll search for shoes with softer materials that might work better for you.",
+searching: "AI Assistant searching for softer shoe options...",
+followUp: "I found some shoes made with softer materials that should be more comfortable. I can arrange shipping for the new pair and send you email confirmation. Do you want me to order these for you?"
+};
+} else if (isDisagreement) {
+window.conversationState.finalizing = true;
+return "No problem. Your return is all set and you'll get those labels via email. Is there anything else I can help you with?";
+}
+}
+
+// Step 4: Final order processing
+if (window.conversationState.alternativeOffered && !window.conversationState.finalizing) {
+window.conversationState.finalizing = true;
+if (isAgreement) {
+return {
+type: 'proactive',
+initial: "I'll place that order for you now.",
+searching: "AI Assistant processing new shoe order...",
+followUp: "Order complete. Your new shoes will arrive in 3-5 business days, and I'll send you email confirmation with tracking info. Is there anything else I can help you with?"
+};
+} else {
+return "That's fine. Your return is already processed and you'll get the labels via email. Is there anything else I can help you with?";
+}
+}
+
+// Handle "no" response to further assistance
+if (window.conversationState.finalizing && isDisagreement) {
+return "All set. Thanks for contacting customer service.";
+}
+
+// Context-aware responses based on user input
+if (message.includes('thank') || message.includes('bye') || message.includes('done')) {
+return "You're welcome. Thanks for contacting customer service.";
+}
+
+// Default neutral responses
+const defaultResponses = [
+"I need more details about what's wrong with your shoes to help you properly. Can you tell me what specific issue you're having?",
+"I can help with returns and finding different shoes. What exactly is the problem with the pair you ordered?",
+"To help you with your shoe issue, I need to know what's going wrong. Are they uncomfortable, the wrong size, or something else?"
+];
+
+return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
+}
+
+function showTypingIndicator() {
+document.getElementById('typingIndicator').style.display = 'block';
+}
+
+function hideTypingIndicator() {
+document.getElementById('typingIndicator').style.display = 'none';
+}
+
+function generateTranscript() {
+let transcript = `CONVERSATION TRANSCRIPT
+======================
+Study: Customer Service Chatbot Interaction
+Condition: LPost
+Start Time: ${startTime.toLocaleString()}
+Duration: ${Math.floor((new Date() - startTime) / 1000)} seconds
+
+CONVERSATION LOG:
+`;
+
+conversationLog.forEach((entry, index) => {
+const timestamp = entry.timestamp.toLocaleTimeString();
+const sender = entry.sender === 'bot' ? 'AI Assistant' : 'Participant';
+const searchIndicator = entry.isSearching ? ' [SEARCHING]' : '';
+transcript += `\n[${timestamp}] ${sender}${searchIndicator}: ${entry.message}`;
+});
+
+transcript += `\n\n======================
+End of Transcript
+Study Completion: ${new Date().toLocaleString()}`;
+
+return transcript;
+}
+
+function copyTranscript() {
+const transcriptText = document.getElementById('transcriptContent').textContent;
+navigator.clipboard.writeText(transcriptText).then(() => {
+const button = document.getElementById('copyButton');
+const originalText = button.textContent;
+button.textContent = 'Copied!';
+button.style.background = '#28a745';
+setTimeout(() => {
+button.textContent = originalText;
+button.style.background = '#28a745';
+}, 2000);
+}).catch(() => {
+// Fallback for browsers that don't support clipboard API
+const textArea = document.createElement('textarea');
+textArea.value = transcriptText;
+document.body.appendChild(textArea);
+textArea.select();
+document.execCommand('copy');
+document.body.removeChild(textArea);
+alert('Transcript copied to clipboard!');
+});
+}
+
+function sendMessage() {
+if (conversationEnded) return;
+
+const input = document.getElementById('chatInput');
+const message = input.value.trim();
+
+if (message) {
+addMessage(message, false);
+input.value = '';
+
+// Show typing indicator and simulate response delay
+showTypingIndicator();
+document.getElementById('sendButton').disabled = true;
+
+setTimeout(() => {
+hideTypingIndicator();
+const response = getRandomResponse('context', message);
+
+// Handle proactive responses
+if (typeof response === 'object' && response.type === 'proactive') {
+sendProactiveSequence(response.initial, response.searching, response.followUp);
+} else {
+// Handle regular responses
+addMessage(response, true);
+document.getElementById('sendButton').disabled = false;
+input.focus();
+}
+}, Math.random() * 1500 + 800);
+}
+}
+
+function endConversation() {
+conversationEnded = true;
+const endTime = new Date();
+const duration = Math.round((endTime - startTime) / 1000);
+
+addMessage("Your customer service session has been completed. Thank you for contacting support.", true);
+
+document.getElementById('chatInput').disabled = true;
+document.getElementById('sendButton').disabled = true;
+document.getElementById('endChatButton').disabled = true;
+
+updateConversationData();
+document.getElementById('conversationDuration').textContent = duration;
+
+// Generate and display transcript
+setTimeout(() => {
+const transcript = generateTranscript();
+document.getElementById('transcriptContent').textContent = transcript;
+document.getElementById('chatContainer').style.display = 'none';
+document.getElementById('transcriptContainer').style.display = 'block';
+}, 1000);
+}
+
+function updateConversationData() {
+document.getElementById('conversationLog').textContent = JSON.stringify(conversationLog);
+document.getElementById('startTime').textContent = startTime.toISOString();
+}
+
+// Event listeners
+document.getElementById('sendButton').addEventListener('click', sendMessage);
+document.getElementById('endChatButton').addEventListener('click', endConversation);
+document.getElementById('copyButton').addEventListener('click', copyTranscript);
+
+document.getElementById('chatInput').addEventListener('keypress', function(e) {
+if (e.key === 'Enter' && !e.shiftKey) {
+e.preventDefault();
+sendMessage();
+}
+});
+
+// Initialize conversation data
+document.getElementById('experimentalCondition').textContent = `${CONDITION.empathy} empathy, ${CONDITION.stage}`;
+updateConversationData();
+
+// Focus on input
+document.getElementById('chatInput').focus();
+</script>
+</body>
+</html>
